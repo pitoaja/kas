@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Kas Kelas</title>
+<style>
+:root {
+  --bg: #f3f6f4; --surface: #fff; --ink: #15231c; --muted: #5d6f66; --line: #dbe4df;
+  --accent: #17694a; --accent-soft: #e2f0e9; --out: #b3412f; --out-soft: #f8e6e2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 28px 16px 48px; }
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
+.wrap.narrow { max-width: 420px; }
+h1, h2 { margin: 0; }
+h1 { font-size: clamp(26px, 6vw, 34px); font-weight: 800; letter-spacing: -.02em; }
+h2 { font-size: 17px; }
+.num { font-family: ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; color: var(--accent); }
+.kelas { color: var(--muted); }
+.akun, .back { color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: none; border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 9px; }
+.back { justify-self: start; }
+.saldo { background: var(--accent); color: #fff; border-radius: 14px; padding: 20px 22px; display: grid; gap: 14px; }
+.saldo .label { font-size: 13px; font-weight: 600; opacity: .85; }
+.saldo .big { font-size: clamp(28px, 8vw, 40px); font-weight: 600; line-height: 1.1; }
+.saldo .split { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 13px; }
+.saldo .split div { display: grid; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+.form { display: grid; gap: 12px; }
+.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+input[type=text], input[type=password], input[type=number], select {
+  font: inherit; font-weight: 500; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; width: 100%; min-width: 0;
+}
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.jenis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
+.jenis input { position: absolute; opacity: 0; }
+.jenis span { display: block; text-align: center; font-weight: 600; padding: 9px; border-radius: 7px; color: var(--muted); cursor: pointer; }
+.jenis label:first-child input:checked + span { background: var(--accent-soft); color: var(--accent); }
+.jenis label:last-child input:checked + span { background: var(--out-soft); color: var(--out); }
+.rp { position: relative; }
+.rp span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.rp input { padding-left: 38px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+.chip:active { background: var(--accent-soft); color: var(--accent); }
+.dsel { display: grid; grid-template-columns: .8fr 1.6fr 1fr; gap: 8px; }
+.primary { font: inherit; font-weight: 700; background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 12px; cursor: pointer; }
+.ok, .err { border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.ok { background: var(--accent-soft); color: var(--accent); }
+.err { background: var(--out-soft); color: var(--out); }
+.hint { margin: 0; color: var(--muted); font-size: 14px; }
+.bookhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.bookhead select { width: auto; padding: 7px 10px; font-size: 14px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; }
+.ket { font-weight: 600; overflow-wrap: anywhere; }
+.amt { font-weight: 600; text-align: right; }
+.amt.masuk { color: var(--accent); }
+.amt.keluar { color: var(--out); }
+.meta { font-size: 13px; color: var(--muted); }
+.acts { text-align: right; margin: 0; }
+.link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; }
+.empty { color: var(--muted); text-align: center; margin: 12px 0; }
+.foot { font-size: 12px; color: var(--muted); text-align: center; margin: 0; }
+
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+input[type=date]{font:inherit}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var KEY='kas_kelas_v1';
+var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var SEED=[{id:1,tgl:'2026-11-12',ket:'asep',jenis:'keluar',jumlah:2000},{id:2,tgl:'2026-12-07',ket:'budi',jenis:'masuk',jumlah:10000},{id:3,tgl:'2026-12-07',ket:'rocky',jenis:'masuk',jumlah:19000}];
+var S=load(), login=false, filter='', msgTimer;
+try{login=sessionStorage.getItem('kas_login')==='1'&&!!S.pin;}catch(e){}
+
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.trx))return s;}catch(e){}return {kelas:'XI IPA 2',pin:'',trx:SEED.slice()};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){alert('Data tidak bisa disimpan di browser ini.');}}
+function p2(n){return (n<10?'0':'')+n;}
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function rp(n){return 'Rp'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function tglIndo(s){var a=s.split('-');return (+a[2])+' '+BULAN[+a[1]-1].slice(0,3)+' '+a[0];}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h);}
+function h(t,a){var el=document.createElement(t);a=a||{};for(var k in a){var v=a[k];if(k==='class')el.className=v;else if(k.slice(0,2)==='on')el.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)el.setAttribute(k,v);}
+for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;el.appendChild(typeof c==='object'?c:document.createTextNode(c));}return el;}
+
+var app=document.getElementById('app');
+var elTop=h('div'),elMsg=h('div'),elForm=h('div'),elTools=h('div'),elList=h('div'),elFoot=h('p',{class:'foot'});
+app.append(elTop,elMsg,elForm,elTools,elList,elFoot);
+
+function msg(t){elMsg.textContent='';clearTimeout(msgTimer);if(t){elMsg.appendChild(h('div',{class:'ok'},t));msgTimer=setTimeout(function(){elMsg.textContent='';},4000);}}
+function totals(){var m=0,k=0;S.trx.forEach(function(t){if(t.jenis==='masuk')m+=t.jumlah;else k+=t.jumlah;});return {m:m,k:k,s:m-k};}
+
+function renderTop(){var t=totals();
+  elTop.textContent='';
+  elTop.append(
+    h('header',{class:'top'},
+      h('div',{},h('span',{class:'eyebrow'},'Bendahara kelas'),h('h1',{},'Buku Kas Kelas'),h('div',{class:'kelas'},'Kelas '+S.kelas)),
+      h('a',{class:'akun',href:'#',onclick:function(e){e.preventDefault();login?keluar():masuk();}},login?'Keluar':'Masuk bendahara')),
+    h('section',{class:'saldo'},
+      h('div',{},h('div',{class:'label'},'Saldo kas sekarang'),h('div',{class:'big num'},(t.s<0?'−':'')+rp(Math.abs(t.s)))),
+      h('div',{class:'split'},
+        h('div',{},h('span',{},'Total pemasukan'),h('span',{class:'num'},rp(t.m))),
+        h('div',{},h('span',{},'Total pengeluaran'),h('span',{class:'num'},rp(t.k))))));
+}
+
+function renderForm(){
+  elForm.textContent='';
+  if(!login)return;
+  var err=h('div',{class:'err',style:'display:none'});
+  var inKet=h('input',{type:'text',maxlength:'100',placeholder:'mis. Iuran kas minggu ke-1 — Budi'});
+  var inJml=h('input',{type:'text',inputmode:'numeric',placeholder:'5000',autocomplete:'off'});
+  inJml.addEventListener('input',function(){var d=inJml.value.replace(/\D/g,'');inJml.value=d?d.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';});
+  var inTgl=h('input',{type:'date'});inTgl.value=iso(new Date());
+  var rm=h('input',{type:'radio',name:'jenis',value:'masuk',checked:'checked'});
+  var rk=h('input',{type:'radio',name:'jenis',value:'keluar'});
+  var chips=h('div',{class:'chips'});
+  [['Hari ini',0],['Kemarin',1],['2 hari lalu',2],['Seminggu lalu',7]].forEach(function(c){
+    chips.appendChild(h('button',{type:'button',class:'chip',onclick:function(){var d=new Date();d.setDate(d.getDate()-c[1]);inTgl.value=iso(d);}},c[0]));});
+  var form=h('form',{class:'form',onsubmit:function(e){
+    e.preventDefault();
+    var ket=inKet.value.trim(),jml=parseInt(inJml.value.replace(/\D/g,''),10)||0,tgl=inTgl.value,jenis=rk.checked?'keluar':'masuk',er='';
+    if(!ket)er='Isi keterangan dulu, misalnya siapa yang bayar atau untuk apa uangnya.';
+    else if(jml<=0)er='Jumlah harus lebih dari Rp0.';
+    else if(!/^\d{4}-\d{2}-\d{2}$/.test(tgl))er='Tanggal tidak valid.';
+    if(er){err.textContent=er;err.style.display='block';return;}
+    S.trx.push({id:Date.now(),tgl:tgl,ket:ket.slice(0,100),jenis:jenis,jumlah:jml});save();
+    inKet.value='';inJml.value='';err.style.display='none';
+    renderTop();renderList();msg((jenis==='masuk'?'Pemasukan ':'Pengeluaran ')+rp(jml)+' tersimpan.');
+  }},
+    h('div',{class:'jenis'},h('label',{},rm,h('span',{},'Pemasukan')),h('label',{},rk,h('span',{},'Pengeluaran'))),
+    h('label',{class:'f'},'Keterangan',inKet),
+    h('label',{class:'f'},'Jumlah',h('div',{class:'rp'},h('span',{},'Rp'),inJml)),
+    h('div',{class:'f'},'Tanggal',chips,inTgl),
+    h('button',{class:'primary',type:'submit'},'Simpan transaksi'));
+  elForm.appendChild(h('section',{class:'card'},h('h2',{},'Catat transaksi'),err,form));
+}
+
+function renderTools(){
+  elTools.textContent='';
+  if(!login)return;
+  var file=h('input',{type:'file',accept:'.json,application/json',style:'display:none',onchange:function(){
+    var f=file.files[0];if(!f)return;var r=new FileReader();
+    r.onload=function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d.trx))throw 0;
+      if(!confirm('Ganti semua data sekarang dengan isi cadangan ini ('+d.trx.length+' transaksi)?'))return;
+      S.trx=d.trx.map(function(t){return {id:+t.id||Date.now(),tgl:String(t.tgl),ket:String(t.ket).slice(0,100),jenis:t.jenis==='keluar'?'keluar':'masuk',jumlah:Math.max(0,parseInt(t.jumlah,10)||0)};});
+      if(d.kelas)S.kelas=String(d.kelas);save();renderAll();msg('Data berhasil dipulihkan.');
+    }catch(e){alert('File cadangan tidak valid.');}file.value='';};r.readAsText(f);}});
+  elTools.appendChild(h('section',{class:'card'},h('h2',{},'Alat bendahara'),
+    h('div',{class:'tools'},
+      h('button',{type:'button',class:'chip',onclick:salinRekap},'Salin rekap (untuk WA)'),
+      h('button',{type:'button',class:'chip',onclick:ekspor},'Cadangkan data'),
+      h('button',{type:'button',class:'chip',onclick:function(){file.click();}},'Pulihkan data'),
+      h('button',{type:'button',class:'chip',onclick:function(){var n=prompt('Nama kelas:',S.kelas);if(n&&n.trim()){S.kelas=n.trim().slice(0,30);save();renderTop();}}},'Ubah nama kelas'),
+      h('button',{type:'button',class:'chip',onclick:function(){var n=prompt('PIN baru (minimal 4 karakter):');if(n===null)return;if(n.length<4){alert('PIN minimal 4 karakter.');return;}S.pin=hash(n);save();msg('PIN diganti.');}},'Ganti PIN'),
+      file)));
+}
+
+function renderList(){
+  var months=Array.from(new Set(S.trx.map(function(t){return t.tgl.slice(0,7);}))).sort().reverse();
+  if(filter&&months.indexOf(filter)<0)filter='';
+  var rows=S.trx.filter(function(t){return !filter||t.tgl.slice(0,7)===filter;}).sort(function(a,b){return a.tgl<b.tgl?1:a.tgl>b.tgl?-1:b.id-a.id;});
+  var sel=h('select',{'aria-label':'Filter bulan',onchange:function(){filter=sel.value;renderList();}},h('option',{value:''},'Semua bulan'));
+  months.forEach(function(b){var o=h('option',{value:b},BULAN[+b.slice(5)-1]+' '+b.slice(0,4));if(b===filter)o.selected=true;sel.appendChild(o);});
+  var body;
+  if(!rows.length)body=h('p',{class:'empty'},filter?'Tidak ada transaksi di bulan ini.':'Belum ada catatan kas.');
+  else{body=h('ul',{class:'list'});rows.forEach(function(t){
+    body.appendChild(h('li',{},
+      h('div',{class:'ket'},t.ket),
+      h('div',{class:'amt num '+t.jenis},(t.jenis==='masuk'?'+':'−')+rp(t.jumlah)),
+      h('div',{class:'meta'},tglIndo(t.tgl)+' · '+(t.jenis==='masuk'?'Pemasukan':'Pengeluaran')),
+      login?h('div',{class:'acts'},h('button',{class:'link',type:'button',onclick:function(){
+        if(!confirm('Hapus transaksi "'+t.ket+'"?'))return;
+        S.trx=S.trx.filter(function(x){return x.id!==t.id;});save();renderTop();renderList();msg('Transaksi dihapus.');}},'Hapus')):null));});}
+  elList.textContent='';
+  elList.appendChild(h('section',{class:'card'},h('div',{class:'bookhead'},h('h2',{},'Riwayat transaksi'),sel),body));
+}
+
+function renderFoot(){elFoot.textContent=login?'Kamu masuk sebagai bendahara.':'Halaman ini hanya untuk melihat. Hanya bendahara yang bisa mencatat.';}
+function renderAll(){renderTop();renderForm();renderTools();renderList();renderFoot();}
+
+function masuk(){
+  if(!S.pin){var p=prompt('Belum ada PIN. Buat PIN bendahara (minimal 4 karakter):');if(p===null)return;if(p.length<4){alert('PIN minimal 4 karakter.');return;}S.pin=hash(p);save();}
+  else{var q=prompt('Masukkan PIN bendahara:');if(q===null)return;if(hash(q)!==S.pin){alert('PIN salah.');return;}}
+  login=true;try{sessionStorage.setItem('kas_login','1');}catch(e){}renderAll();
+}
+function keluar(){login=false;try{sessionStorage.removeItem('kas_login');}catch(e){}renderAll();}
+
+function ekspor(){
+  var b=new Blob([JSON.stringify({kelas:S.kelas,trx:S.trx},null,2)],{type:'application/json'});
+  var a=h('a',{href:URL.createObjectURL(b),download:'kas-kelas-'+iso(new Date())+'.json'});
+  document.body.appendChild(a);a.click();a.remove();
+}
+function salinRekap(){
+  var t=totals(),last=S.trx.slice().sort(function(a,b){return a.tgl<b.tgl?1:a.tgl>b.tgl?-1:b.id-a.id;}).slice(0,10);
+  var txt='*Kas Kelas '+S.kelas+'*\nPer '+tglIndo(iso(new Date()))+'\n\nSaldo: '+(t.s<0?'-':'')+rp(Math.abs(t.s))+'\nPemasukan: '+rp(t.m)+'\nPengeluaran: '+rp(t.k)+'\n\nTransaksi terakhir:\n'+
+    last.map(function(x){return tglIndo(x.tgl)+' | '+x.ket+' | '+(x.jenis==='masuk'?'+':'-')+rp(x.jumlah);}).join('\n');
+  function fb(){var ta=h('textarea',{style:'position:fixed;opacity:0'});ta.value=txt;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();if(ok)msg('Rekap disalin. Tinggal tempel di WhatsApp.');else prompt('Salin teks ini:',txt);}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(function(){msg('Rekap disalin. Tinggal tempel di WhatsApp.');},fb);else fb();
+}
+renderAll();
+</script>
+</body>
+</html>
